@@ -65,12 +65,11 @@ def build(root, log):
     ident.Name = NAME
     ident.Description = "3D モデルをスチレンボード模型のレーザーカット用の部材に直す（板，納まり，配置，DXF）"
     ver = _version(root)
+    # ProjectVersion(str) で作る．Parse（基底の PackageVersion）では patch が落ちて 0.1 になり，
+    # ビルドのたびに patch が日数（0.1.9843 など）に置き換わる．patch は 0 にできない（Rhino の仕様）
     vt = ident.Version.GetType()
-    for nm in ("Parse",):
-        mi = vt.GetMethod(nm, BF.Static | BF.Public, None, System.Array[System.Type]([System.String]), None)
-        if mi is not None:
-            ident.Version = mi.Invoke(None, System.Array[System.Object]([ver]))
-    log("plugin identity:", ident.Name, ident.Version)
+    ident.Version = System.Activator.CreateInstance(vt, System.Array[System.Object]([ver]))
+    log("plugin identity:", ident.Name, ident.Version, "build", ident.Version.BuildVersion)
 
     cpath = proj.GetType().GetMethod("get_ComponentsPath", BF.Static | BF.NonPublic | BF.Public).Invoke(None, None)
     src = proj.Add(cpath, Rhino3DComponentSource(RhinoCode.CreateCode(System.Uri(gh))))
