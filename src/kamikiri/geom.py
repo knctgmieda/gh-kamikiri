@@ -9,6 +9,7 @@
 import math
 
 import Rhino.Geometry as rg
+from kamikiri.i18n import T
 
 PAR = 0.02          # 平行・直交の判定（法線の内積の許容差．約 1.1°）
 OVER_MIN = 0.01     # 残った重なりの平均の断面積 [mm²]．これより細い（0.1 mm 角未満）ものは警告しない
@@ -172,10 +173,9 @@ def to_brep(g):
     if isinstance(g, rg.Brep):
         return g.DuplicateBrep()
     if isinstance(g, rg.Mesh):
-        raise ValueError("メッシュは使えない．Rhino で NURBS の面かソリッドにしてから入れる（例：MeshToNURB，"
-                         "または元のモデルを使う）")
+        raise ValueError(T("メッシュは使えない．Rhino で NURBS の面かソリッドにしてから入れる（例：MeshToNURB，または元のモデルを使う）", "Meshes are not supported. Convert them to NURBS surfaces or solids in Rhino first (e.g. MeshToNURB), or use the original model"))
     if isinstance(g, rg.Curve):
-        raise ValueError("曲線は使えない．閉じた曲線は Boundary Surfaces（GH）や PlanarSrf（Rhino）で面にしてから入れる")
+        raise ValueError(T("曲線は使えない．閉じた曲線は Boundary Surfaces（GH）や PlanarSrf（Rhino）で面にしてから入れる", "Curves are not supported. Turn closed curves into surfaces first with Boundary Surfaces (GH) or PlanarSrf (Rhino)"))
     if isinstance(g, rg.BoundingBox):
         return g.ToBrep()
     if isinstance(g, rg.Box):
@@ -188,7 +188,7 @@ def to_brep(g):
         b = rg.Brep.TryConvertBrep(g)
         if b is not None:
             return b
-    raise ValueError("使えない形状（{}）．面，ポリサーフェス，ソリッドを入れる".format(type(g).__name__))
+    raise ValueError(T("使えない形状（{}）．面，ポリサーフェス，ソリッドを入れる", "Unsupported geometry ({}). Input surfaces, polysurfaces or solids").format(type(g).__name__))
 
 
 class _Face:
@@ -376,14 +376,14 @@ def assign_scores(boards, curves, tol, res):
         s = sides.get(id(b), [])
         up, down = s.count(1), s.count(-1)
         if up and down:
-            res.warn("板 {} の切り込み線が表と裏の両方にある．多い方（{}）を上にして並べる".format(
-                b.name, "表" if up >= down else "裏"))
+            res.warn(T("板 {} の切り込み線が表と裏の両方にある．多い方（{}）を上にして並べる", "Board {} has score lines on both faces. It is laid out with the face that has more lines ({}) up").format(
+                b.name, T("表", "front") if up >= down else T("裏", "back")))
         b.score_up = -1 if down > up else 1
     if lost:
-        res.warn("どの板の上にもない切り込み線が {} 本ある（板の表面か中心面の上に描く）".format(lost))
+        res.warn(T("どの板の上にもない切り込み線が {} 本ある（板の表面か中心面の上に描く）", "{} score line(s) are not on any board (draw them on a board face or its mid-plane)").format(lost))
     n = sum(len(b.scores) for b in boards)
     if n:
-        res.info.append("切り込み線 {} 本（板 {} 枚）".format(n, len([b for b in boards if b.scores])))
+        res.info.append(T("切り込み線 {} 本（板 {} 枚）", "{} score line(s) (on {} board(s))").format(n, len([b for b in boards if b.scores])))
 
 
 def offset_polygon(pts, deltas, plane):
@@ -488,7 +488,7 @@ def extend_corners(boards, tol, res):
             a.ref_poly = new[id(a)]
             a.ref_outer = rg.PolylineCurve(a.ref_poly + [a.ref_poly[0]])
     if skipped:
-        res.remark("外周に曲線を含む板（{}）は，角をふさぐ処理を省いた".format(", ".join(b.name for b in skipped)))
+        res.remark(T("外周に曲線を含む板（{}）は，角をふさぐ処理を省いた", "Corner closing was skipped for boards with curved outlines ({})").format(", ".join(b.name for b in skipped)))
 
 
 def make_boards(geos, t=2.0, scale=1.0, mode="auto", side="center", tol=0.001, scores=None):
@@ -505,17 +505,17 @@ def make_boards(geos, t=2.0, scale=1.0, mode="auto", side="center", tol=0.001, s
     if not ts_in:
         ts_in = [2.0]
     if any(x <= 0 for x in ts_in):
-        raise ValueError("板厚 t は正の値にする")
+        raise ValueError(T("板厚 t は正の値にする", "Board thickness t must be positive"))
     if len(ts_in) > 1 and len(ts_in) != len(geos):
-        res.remark("板厚 t の数（{}）が入力 G の数（{}）と違う．足りない分は最後の値 {:g} mm を使った".format(
+        res.remark(T("板厚 t の数（{}）が入力 G の数（{}）と違う．足りない分は最後の値 {:g} mm を使った", "The number of thicknesses t ({}) differs from the number of inputs G ({}). The last value {:g} mm was used for the rest").format(
             len(ts_in), len(geos), ts_in[-1]))
     if scale is None or scale <= 0:
-        raise ValueError("縮尺 scale は正の値にする（1/100 なら 100）")
+        raise ValueError(T("縮尺 scale は正の値にする（1/100 なら 100）", "Scale must be positive (100 for 1/100)"))
     if mode not in ("auto", "surface", "solid", "volume"):
-        raise ValueError("mode は auto，surface，solid，volume のいずれか（与えたのは {}）".format(mode))
+        raise ValueError(T("mode は auto，surface，solid，volume のいずれか（与えたのは {}）", "mode must be auto, surface, solid or volume (got {})").format(mode))
     sides = {"center": 0.0, "front": 1.0, "back": -1.0}
     if side not in sides:
-        raise ValueError("side は center，front，back のいずれか（与えたのは {}）".format(side))
+        raise ValueError(T("side は center，front，back のいずれか（与えたのは {}）", "side must be center, front or back (got {})").format(side))
     xf = rg.Transform.Scale(rg.Point3d.Origin, 1.0 / scale)
     boards = []
     count = {"surface": 0, "solid": 0, "volume": 0}
@@ -529,12 +529,12 @@ def make_boards(geos, t=2.0, scale=1.0, mode="auto", side="center", tol=0.001, s
         return b
 
     for i, g in enumerate(geos):
-        label = "入力 {}".format(i)
+        label = T("入力 {}", "input {}").format(i)
         t = ts_in[min(i, len(ts_in) - 1)]
         try:
             br = to_brep(g)
         except ValueError as e:
-            res.warn("{}：{}".format(label, e))
+            res.warn(T("{}：{}", "{}: {}").format(label, e))
             continue
         if br is None:
             continue
@@ -542,12 +542,12 @@ def make_boards(geos, t=2.0, scale=1.0, mode="auto", side="center", tol=0.001, s
             br.Transform(xf)
         kind = classify(br, tol) if mode == "auto" else mode
         if kind in ("solid", "volume") and not br.IsSolid:
-            res.warn("{} は閉じていないので，面として扱った".format(label))
+            res.warn(T("{} は閉じていないので，面として扱った", "{} is not closed, so it was treated as surfaces").format(label))
             kind = "surface"
         if kind == "solid":
             si = slab_info(br, tol)
             if si is None:
-                res.warn("{} は板の形（厚さが一定の柱状）でないので，ボリュームとして扱った".format(label))
+                res.warn(T("{} は板の形（厚さが一定の柱状）でないので，ボリュームとして扱った", "{} is not a board shape (a prism of constant thickness), so it was treated as a volume").format(label))
                 kind = "volume"
             else:
                 f1, d = si
@@ -572,7 +572,7 @@ def make_boards(geos, t=2.0, scale=1.0, mode="auto", side="center", tol=0.001, s
                 add_face(fi, "volume", i, -t / 2.0, t)
                 count["volume"] += 1
             if nonplanar:
-                res.warn("{} の曲面 {} 面は板にできないので除いた（スチレンボードは平らな板のみ）".format(label, nonplanar))
+                res.warn(T("{} の曲面 {} 面は板にできないので除いた（スチレンボードは平らな板のみ）", "{}: {} curved face(s) cannot become boards and were removed (styrene board is flat only)").format(label, nonplanar))
             continue
         # 面
         nonplanar = 0
@@ -584,7 +584,7 @@ def make_boards(geos, t=2.0, scale=1.0, mode="auto", side="center", tol=0.001, s
             add_face(fi, "surface", i, sides[side] * t / 2.0, t)
             count["surface"] += 1
         if nonplanar:
-            res.warn("{} の曲面 {} 面は板にできないので除いた（スチレンボードは平らな板のみ）".format(label, nonplanar))
+            res.warn(T("{} の曲面 {} 面は板にできないので除いた（スチレンボードは平らな板のみ）", "{}: {} curved face(s) cannot become boards and were removed (styrene board is flat only)").format(label, nonplanar))
 
     extend_corners(boards, tol, res)
 
@@ -600,7 +600,7 @@ def make_boards(geos, t=2.0, scale=1.0, mode="auto", side="center", tol=0.001, s
         if b.slab is None:
             s = slab_from(b.plane, b.curves, b.t, tol)
             if not s:
-                res.warn("板 {} の立体を作れなかった（外形が閉じていない可能性）".format(b.name))
+                res.warn(T("板 {} の立体を作れなかった（外形が閉じていない可能性）", "Could not make the solid of board {} (the outline may not be closed)").format(b.name))
                 continue
             b.slab = s[0]
         out.append(b)
@@ -614,14 +614,14 @@ def make_boards(geos, t=2.0, scale=1.0, mode="auto", side="center", tol=0.001, s
                     d.Transform(xf)
                 sc.append(d)
             else:
-                res.warn("切り込み線 score には曲線をつなぐ（{} は除いた）".format(type(c).__name__))
+                res.warn(T("切り込み線 score には曲線をつなぐ（{} は除いた）", "Connect curves to score ({} was removed)").format(type(c).__name__))
         assign_scores(out, sc, tol, res)
     ts = sorted(set(round(b.t, 3) for b in out))
-    res.info.append("板 {} 枚（面 {}，ソリッド {}，ボリューム {}）".format(len(out), count["surface"], count["solid"],
+    res.info.append(T("板 {} 枚（面 {}，ソリッド {}，ボリューム {}）", "{} board(s) (surfaces {}, solids {}, volumes {})").format(len(out), count["surface"], count["solid"],
                                                               count["volume"]))
-    res.info.append("板厚 " + "，".join("{:g} mm".format(x) for x in ts))
+    res.info.append(T("板厚 ", "Thickness ") + T("，", ", ").join("{:g} mm".format(x) for x in ts))
     if not out:
-        res.warn("板が 1 枚もできなかった")
+        res.warn(T("板が 1 枚もできなかった", "No boards were made"))
     return res
 
 
@@ -630,7 +630,7 @@ def priority_scores(boards, rule="floor", prio=None):
     """優先度（大きいほど勝つ＝欠き取られない）．prio を与えれば最優先で使う．"""
     rules = ("floor", "wall", "order", "area")
     if rule not in rules:
-        raise ValueError("rule は floor，wall，order，area のいずれか（与えたのは {}）".format(rule))
+        raise ValueError(T("rule は floor，wall，order，area のいずれか（与えたのは {}）", "rule must be floor, wall, order or area (got {})").format(rule))
     out = []
     for i, b in enumerate(boards):
         horiz = 1 if abs(b.plane.ZAxis.Z) > 1 - PAR else 0
@@ -836,12 +836,12 @@ def make_joints(boards, rule="floor", prio=None, cross_mode="split", tabs=False,
     """
     res = Result()
     if cross_mode not in ("split", "halve"):
-        raise ValueError("cross は split か halve（与えたのは {}）".format(cross_mode))
+        raise ValueError(T("cross は split か halve（与えたのは {}）", "cross must be split or halve (got {})").format(cross_mode))
     if tabs and tw is not None and tw <= 0:
-        raise ValueError("ほぞの幅 tw は正の値にする（省けば板厚から決める）")
+        raise ValueError(T("ほぞの幅 tw は正の値にする（省けば板厚から決める）", "Tab width tw must be positive (leave it empty to use the board thickness)"))
     n = len(boards)
     if prio and len(prio) != n:
-        res.warn("prio の数（{}）が板の数（{}）と合わない．足りない分は 0 とした".format(len(prio), n))
+        res.warn(T("prio の数（{}）が板の数（{}）と合わない．足りない分は 0 とした", "The number of prio values ({}) does not match the number of boards ({}). Missing values were set to 0").format(len(prio), n))
     score = priority_scores(boards, rule, prio)
     slabs = [b.slab for b in boards]
     vols = [volume(s) for s in slabs]
@@ -862,7 +862,7 @@ def make_joints(boards, rule="floor", prio=None, cross_mode="split", tabs=False,
             bw, bl = boards[w], boards[l]
             c = abs(dot(bw.plane.ZAxis, bl.plane.ZAxis))
             if c > 1 - PAR:
-                res.warn("板 {} と {} が同じ向きで重なっている．{} から重なりを除いた".format(bw.name, bl.name, bl.name))
+                res.warn(T("板 {} と {} が同じ向きで重なっている．{} から重なりを除いた", "Boards {} and {} overlap in the same direction. The overlap was removed from {}").format(bw.name, bl.name, bl.name))
                 cut[l].append(slabs[w])
                 continue
             # 負ける板が 2 つに分かれるなら十字の交差（分割の数を数えるので，split のときも調べる）
@@ -890,13 +890,13 @@ def make_joints(boards, rule="floor", prio=None, cross_mode="split", tabs=False,
                     cut[w].extend(sl)
                     cnt["tab"] += len(tb)
                 else:
-                    res.remark("板 {} と {} は直交していないので，ほぞを付けなかった".format(bw.name, bl.name))
+                    res.remark(T("板 {} と {} は直交していないので，ほぞを付けなかった", "Boards {} and {} are not perpendicular, so no tabs were added").format(bw.name, bl.name))
 
     out = []
     for i, b in enumerate(boards):
         pieces, fails = bool_diff([slabs[i]], cut[i], tol)
         if fails:
-            res.warn("板 {} の欠き取りが {} か所で失敗した（形状を確かめる）".format(b.name, len(fails)))
+            res.warn(T("板 {} の欠き取りが {} か所で失敗した（形状を確かめる）", "Cutting board {} failed at {} place(s) (check the geometry)").format(b.name, len(fails)))
         if add[i] and pieces:
             tabs_i = []
             for tab, w in add[i]:
@@ -909,7 +909,7 @@ def make_joints(boards, rule="floor", prio=None, cross_mode="split", tabs=False,
                 if u:
                     pieces = list(u)
                 else:
-                    res.warn("板 {} にほぞを付けられなかった".format(b.name))
+                    res.warn(T("板 {} にほぞを付けられなかった", "Could not add tabs to board {}").format(b.name))
         regions = []
         for p in pieces:
             if volume(p) <= 1e-9 * max(vols[i], 1e-12):
@@ -917,7 +917,7 @@ def make_joints(boards, rule="floor", prio=None, cross_mode="split", tabs=False,
             regions.extend(outline_regions(p, b.plane, b.t, tol))
         regions = [r for r in regions if curve_area(r[0])[0] > tol * tol * 1e3]
         if not regions:
-            res.warn("板 {} はほかの板にすべて欠き取られた".format(b.name))
+            res.warn(T("板 {} はほかの板にすべて欠き取られた", "Board {} was entirely cut away by other boards").format(b.name))
             continue
         regions.sort(key=lambda r: -curve_area(r[0])[0])
         for k, (outer, holes) in enumerate(regions):
@@ -946,16 +946,16 @@ def make_joints(boards, rule="floor", prio=None, cross_mode="split", tabs=False,
                 for x in pieces:
                     bb.Union(x.GetBoundingBox(True))
                 L = max(bb.Max.X - bb.Min.X, bb.Max.Y - bb.Min.Y, bb.Max.Z - bb.Min.Z, tol)
-                text = "{} と {}（{:.3g} mm³）".format(out[i].name, out[j].name, v)
+                text = T("{} と {}（{:.3g} mm³）", "{} and {} ({:.3g} mm3)").format(out[i].name, out[j].name, v)
                 (tiny if v / L < OVER_MIN else over).append(text)
     if over:
-        res.warn("重なりが残った：" + "，".join(over))
+        res.warn(T("重なりが残った：", "Overlaps remain: ") + T("，", ", ").join(over))
     if tiny:
-        res.remark("直角でない角に，レーザーの切り幅より細い重なりが {} か所残った（切るのには差し支えない）：{}".format(
-            len(tiny), "，".join(tiny)))
+        res.remark(T("直角でない角に，レーザーの切り幅より細い重なりが {} か所残った（切るのには差し支えない）：{}", "{} overlap(s) thinner than the laser kerf remain at non-right-angle corners (no problem for cutting): {}").format(
+            len(tiny), T("，", ", ").join(tiny)))
     res.boards = out
-    res.info.append("板 {} 枚".format(len(out)))
-    res.info.append("突き付け {} か所，分割 {} か所，相欠き {} か所，ほぞ {} 個".format(
+    res.info.append(T("板 {} 枚", "{} board(s)").format(len(out)))
+    res.info.append(T("突き付け {} か所，分割 {} か所，相欠き {} か所，ほぞ {} 個", "butt joints {}, splits {}, half-laps {}, tabs {}").format(
         cnt["butt"], cnt["split"], cnt["halve"], cnt["tab"]))
     res.counts = cnt
     res.overlaps = over

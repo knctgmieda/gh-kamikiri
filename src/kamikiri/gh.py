@@ -1,6 +1,7 @@
 """Grasshopper との受け渡し．Rhino の中でだけ import する．"""
 import Rhino
 import Rhino.Geometry as rg
+from kamikiri.i18n import T
 
 
 def _from_guid(g):
@@ -16,7 +17,7 @@ def _from_guid(g):
     obj = doc.Objects.FindId(g) if doc is not None else None
     if obj is not None:
         return obj.Geometry
-    raise ValueError("形状の ID（{}）から形状を取り出せなかった".format(g))
+    raise ValueError(T("形状の ID（{}）から形状を取り出せなかった", "Could not get geometry from the ID ({})").format(g))
 
 
 def unwrap(g):
@@ -57,8 +58,7 @@ def doc_tolerance(default=0.001):
 def unit_warning():
     doc = Rhino.RhinoDoc.ActiveDoc
     if doc is not None and doc.ModelUnitSystem != Rhino.UnitSystem.Millimeters:
-        return ("Rhino の単位が mm でない（現在：{}）．板厚やシートの寸法は mm のつもりで扱うので，"
-                "単位を mm にするか，縮尺 scale で合わせる").format(doc.ModelUnitSystem)
+        return T("Rhino の単位が mm でない（現在：{}）．板厚やシートの寸法は mm のつもりで扱うので，単位を mm にするか，縮尺 scale で合わせる", "Rhino units are not mm (now: {}). Thicknesses and sheet sizes are taken as mm, so set the units to mm or adjust with scale").format(doc.ModelUnitSystem)
     return None
 
 
@@ -78,7 +78,7 @@ def to_tree(rows):
 CHOICES = {
     "t": {"items": [1.0, 2.0, 3.0, 5.0, 7.0], "default": 1, "label": "{:g} mm"},     # 市販の板厚
     "scale": {"pairs": [("1/50", 50.0), ("1/100", 100.0), ("1/200", 200.0), ("1/300", 300.0),
-                        ("模型の寸法（1/1）", 1.0)], "default": 1, "custom": "1/{:g}"},   # custom：一覧にない縮尺の表示
+                        (T("模型の寸法（1/1）", "Model size (1/1)"), 1.0)], "default": 1, "custom": "1/{:g}"},   # custom：一覧にない縮尺の表示
     "mode": ["auto", "surface", "solid", "volume"],
     "side": ["center", "front", "back"],
     "rule": ["floor", "wall", "order", "area"],
@@ -134,7 +134,7 @@ def make_widget(name, value=None):
                 pairs.append((items["custom"].format(v), "{!r}".format(v), v))
                 hit = [len(pairs) - 1]
             if not hit:
-                raise ValueError("{} の選択肢に {} がない".format(name, value))
+                raise ValueError(T("{} の選択肢に {} がない", "{0} has no choice {1}").format(name, value))
             idx = hit[0]
         obj = GH_ValueList()
         obj.CreateAttributes()

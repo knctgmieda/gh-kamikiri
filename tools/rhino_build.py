@@ -88,6 +88,13 @@ def plugintest():
     return G.run(ROOT, log, use_plugin=True)
 
 
+def entest():
+    """英語の画面（-Lang en で起動する）．インストールしたプラグインで確かめる．"""
+    _paths()
+    import entest as E
+    return E.run(ROOT, log)
+
+
 def samples():
     """パラメータの違いを見比べるサンプル（examples\\）．インストールしたプラグインで組む．"""
     _paths()
@@ -148,7 +155,8 @@ try:
             log("script error:\n" + traceback.format_exc())
             ok = False
     for mode, fn in (("test", run_selftest), ("gh", build_gh), ("ghtest", ghtest), ("plugin", plugin),
-                     ("pkginstall", pkginstall), ("plugintest", plugintest), ("samples", samples), ("wood", wood),
+                     ("pkginstall", pkginstall), ("plugintest", plugintest), ("entest", entest),
+                     ("samples", samples), ("wood", wood),
                      ("site", site), ("multit", multit), ("examples", examples)):
         if MODE == mode or (MODE == "all" and mode in ("test", "gh", "ghtest", "plugin")):
             try:

@@ -16,15 +16,16 @@ if _src not in sys.path:
     sys.path.insert(0, _src)
 # ==== end import ====
 from kamikiri import geom, gh
+from kamikiri.i18n import T
 
 B_in = gh.flatten(B)
 J = S = Sc = tag = info = None
 try:
     boards = [b for b in B_in if isinstance(b, geom.Board) or type(b).__name__ == "Board"]
     if len(boards) < len(B_in):
-        gh.message(ghenv, "B には KK Board の出力 B をつなぐ（板でないものを除いた）", "warning")
+        gh.message(ghenv, T("B には KK Board の出力 B をつなぐ（板でないものを除いた）", "Connect the output B of KK Board to B (items that are not boards were removed)"), "warning")
     if not boards:
-        gh.message(ghenv, "B に板（KK Board の B）をつなぐ", "warning")
+        gh.message(ghenv, T("B に板（KK Board の B）をつなぐ", "Connect boards (B of KK Board) to B"), "warning")
     else:
         pr = [float(x) for x in prio] if prio else None
         res = geom.make_joints(boards, rule=rule or "floor", prio=pr, cross_mode=cross or "split",

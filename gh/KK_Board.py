@@ -15,17 +15,18 @@ if _src not in sys.path:
     sys.path.insert(0, _src)
 # ==== end import ====
 from kamikiri import geom, gh
+from kamikiri.i18n import T
 
 try:
     gh.choice_lists(ghenv, ["t"])
 except Exception as _e:
-    gh.message(ghenv, "選択肢のリストを作れなかった：{}".format(_e), "remark")
+    gh.message(ghenv, T("選択肢のリストを作れなかった：{}", "Could not create the choice lists: {}").format(_e), "remark")
 
 B = S = Sc = tag = info = None
 try:
     geos = gh.flatten(G)
     if not geos:
-        gh.message(ghenv, "G に 3D モデル（面，ポリサーフェス，ソリッド）をつなぐ", "warning")
+        gh.message(ghenv, T("G に 3D モデル（面，ポリサーフェス，ソリッド）をつなぐ", "Connect a 3D model (surfaces, polysurfaces, solids) to G"), "warning")
     else:
         w = gh.unit_warning()
         if w:

@@ -63,7 +63,8 @@ def build(root, log):
     proj = server.CreateProject()
     ident = proj.Identity
     ident.Name = NAME
-    ident.Description = "3D モデルをスチレンボード模型のレーザーカット用の部材に直す（板，納まり，配置，DXF）"
+    ident.Description = ("Turn 3D models into laser-cut parts for styrene-board study models (boards, joints, layout, DXF) / "
+                         "3D モデルをスチレンボード模型のレーザーカット用の部材に直す（板，納まり，配置，DXF）")
     ver = _version(root)
     # ProjectVersion(str) で作る．Parse（基底の PackageVersion）では patch が落ちて 0.1 になり，
     # ビルドのたびに patch が日数（0.1.9843 など）に置き換わる．patch は 0 にできない（Rhino の仕様）

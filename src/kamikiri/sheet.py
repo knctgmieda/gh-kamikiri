@@ -5,6 +5,7 @@ import os
 import Rhino.Geometry as rg
 
 from . import dxf, nest
+from kamikiri.i18n import T
 
 
 class Sheet:
@@ -38,7 +39,7 @@ class Layout:
         self.sheets, self.W, self.H = sheets, W, H
 
     def __repr__(self):
-        return "KK Layout（シート {} 枚）".format(len(self.sheets))
+        return T("KK Layout（シート {} 枚）", "KK Layout ({} sheet(s))").format(len(self.sheets))
 
     def ToString(self):
         return self.__repr__()
@@ -78,7 +79,7 @@ def make_layout(boards, W=594.0, H=420.0, margin=5.0, gap=3.0, rot=True, origin=
             place[k] = (b.name, flat, w, h, fsc)
             items.append((k, w, h))
         packed, big = nest.pack(items, W, H, margin, gap, rot)
-        too_big += ["{}（{:.1f} × {:.1f}）".format(place[k][0], place[k][2], place[k][3]) for k in big]
+        too_big += [T("{}（{:.1f} × {:.1f}）", "{} ({:.1f} x {:.1f})").format(place[k][0], place[k][2], place[k][3]) for k in big]
         for col, sh in enumerate(packed):
             o = rg.Point3d(origin.X + col * (W + spacing), origin.Y - row * (H + spacing), origin.Z)
             s = Sheet(len(sheets), t, W, H, o)

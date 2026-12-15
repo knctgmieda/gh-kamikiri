@@ -3,7 +3,9 @@
 #   all        = test + gh + ghtest + plugin, then plugintest in a second Rhino session
 #   plugintest = copy build\plugin\rh8\*.gha into the Grasshopper Libraries folder for this run only,
 #                build the example definition from the installed plugin, then remove the copy
-param([string]$Mode = "all", [int]$Timeout = 600)
+#   entest     = check the English UI with the installed plugin (use with -Lang en)
+#   -Lang      = ja (default) or en: the UI language of Kamikiri in this run (env KAMIKIRI_LANG)
+param([string]$Mode = "all", [int]$Timeout = 600, [string]$Lang = "ja")
 
 $root = Split-Path -Parent $PSScriptRoot
 $log = Join-Path $root "build\rhino_build.log"
@@ -13,6 +15,7 @@ function Run-Rhino([string]$m) {
     if (Test-Path $log) { Remove-Item $log }
     $env:KAMIKIRI_ROOT = $root
     $env:KAMIKIRI_BUILD_MODE = $m
+    $env:KAMIKIRI_LANG = $Lang
     $script = Join-Path $root "tools\rhino_build.py"
     $rhino = "C:\Program Files\Rhino 8\System\Rhino.exe"
     $p = Start-Process $rhino -ArgumentList "/nosplash", "/runscript=`"_-RunPythonScript `"`"$script`"`"`"" -PassThru

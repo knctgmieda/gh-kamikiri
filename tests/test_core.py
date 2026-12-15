@@ -129,5 +129,31 @@ for bad in ("0", "-5", "abc", ""):
 check("wizard fixed scale ignores the box", wizard.settings({"scale": "200", "scale_value": "abc"})["board"]["scale"] == 200.0)
 check("wizard options unique", all(len(set(v for v, _ in q["options"])) == len(q["options"]) for q in wizard.QUESTIONS))
 
+# ---- プラグインに埋め込むモジュール：src\kamikiri のすべてが，使われる前の順で入っている
+# （入っていないと，この PC では手元の src を読んで動くが，ほかの PC では import に失敗する）
+import re  # noqa: E402
+_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+_mods = eval(re.search(r"^MODULES = (\[.*?\])", open(os.path.join(_root, "tools", "rhino_gh.py"), encoding="utf-8").read(),
+                       re.M).group(1))
+_files = sorted(f[:-3] for f in os.listdir(os.path.join(_root, "src", "kamikiri")) if f.endswith(".py"))
+check("embedded modules cover src", sorted(_mods) == _files, "MODULES {} files {}".format(_mods, _files))
+_order_ok = True
+for _k, _m in enumerate(_mods):
+    _txt = open(os.path.join(_root, "src", "kamikiri", _m + ".py"), encoding="utf-8").read()
+    for _dep in re.findall(r"^from kamikiri\.(\w+) import", _txt, re.M):     # 読み込むときに使うモジュール
+        if _dep not in _mods[:_k]:
+            _order_ok = False
+            print("   ", _m, "needs", _dep, "before it")
+check("embedded modules order", _order_ok)
+
+# ---- 英語の画面：wizard の文に日本語が残っていない
+import subprocess  # noqa: E402
+_code = ("import os,sys,re;os.environ['KAMIKIRI_LANG']='en';sys.path.insert(0,{!r});from kamikiri import wizard as w;"
+         "t=w.summary(dict(w.defaults(),score='yes'))+[q['q'] for q in w.QUESTIONS]+[x for q in w.QUESTIONS for _,x in q['options']]"
+         "+[q.get('hint','') for q in w.QUESTIONS];"
+         "print(sum(1 for s in t if re.search('[\\u3040-\\u30ff\\u4e00-\\u9fff]',s)))").format(os.path.join(_root, "src"))
+_out = subprocess.run([sys.executable, "-I", "-c", _code], capture_output=True, text=True)
+check("english wizard has no japanese", _out.stdout.strip() == "0", _out.stdout + _out.stderr)
+
 print("RESULT", "OK" if not fails else "NG " + ", ".join(fails))
 sys.exit(1 if fails else 0)

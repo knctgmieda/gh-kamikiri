@@ -11,7 +11,7 @@ import Rhino
 import Rhino.Geometry as rg
 
 _ready = False
-MODULES = ["__init__", "nest", "dxf", "geom", "sheet", "gh", "wizard"]      # 読み込む順
+MODULES = ["__init__", "i18n", "nest", "dxf", "geom", "sheet", "gh", "wizard"]      # 読み込む順（i18n はほかが使うので先）
 BEGIN, END = "# ==== kamikiri import ====", "# ==== end import ===="
 
 

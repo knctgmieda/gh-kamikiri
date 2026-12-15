@@ -9,6 +9,20 @@
 
 MIT ライセンス（[LICENSE](LICENSE)）．作者 Genki MIEDA．
 
+画面（アンケート，メッセージ，info）は，Rhino を日本語で使っていれば日本語，それ以外は英語になる．コンポーネントと入出力の説明は英語と日本語を併記している．
+
+## English
+
+**Kamikiri** is a Grasshopper plugin for Rhino 8 (Windows) that turns architectural 3D models into flat laser-cut parts for styrene-board (foam board) study models.
+
+- **KK Start**: answer a questionnaire and the whole definition is built for you. Start here.
+- **KK Board**: turns surfaces, solid boxes or building masses into boards of the given thickness and scale.
+- **KK Joint**: resolves where boards meet (butt joints, half-laps at crossings, optional tabs).
+- **KK Layout**: nests the parts on sheets (one set of sheets per thickness).
+- **KK Export**: writes one DXF per sheet, with cut lines (layer CUT) and score lines (layer SCORE) in separate colours.
+
+The user interface is in English, or in Japanese when Rhino runs in Japanese. Install: download `Kamikiri.Components.gha` from food4Rhino, unblock it (right-click > Properties > Unblock), put it in Grasshopper's Components Folder (File > Special Folders > Components Folder) and restart Rhino. Example files are in `examples/` (their notes are in Japanese).
+
 ## インストール
 
 Rhino 8 が要る（Windows）．次のどちらかで入れる．

@@ -2,6 +2,7 @@
 
 R12 はほとんどのレーザー加工機のソフトが読める．単位の情報は持たないので，mm として読ませる．
 """
+from kamikiri.i18n import T
 
 LAYERS = {"CUT": 1, "SCORE": 5, "SHEET": 8}    # レイヤ名と色番号（1 赤：切断，5 青：切り込み，8 灰：シートの外枠）
 
@@ -104,7 +105,7 @@ def write(path, entities, layers=None):
                 g(62, str(int(col)))
             g(10, e["c"][0]); g(20, e["c"][1]); g(30, 0); g(40, e["r"])
         else:
-            raise ValueError("未対応の図形：{}".format(e["type"]))
+            raise ValueError(T("未対応の図形：{}", "Unsupported entity: {}").format(e["type"]))
     g(0, "ENDSEC")
     g(0, "EOF")
     with open(path, "w", encoding="ascii", newline="\r\n") as f:

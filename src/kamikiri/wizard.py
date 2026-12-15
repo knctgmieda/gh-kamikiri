@@ -3,47 +3,49 @@
 質問と答えの対応（QUESTIONS，settings，summary）は Rhino なしで使える（tests/test_core.py で確かめる）．
 画面（ask）と組み立て（build）は Rhino と Grasshopper の中でだけ使う．
 """
+from kamikiri.i18n import T
 
 # 質問．options は (答えの値, 画面に出す文)．when は「この質問を聞く条件」(質問, 答えの値の組)
 QUESTIONS = [
-    dict(key="model", q="Rhino のモデルはどう描いたか",
-         options=[("surface", "壁や床を 1 枚ずつの面で描いた"),
-                  ("solid", "壁や床を，厚みのある直方体（ソリッド）で描いた"),
-                  ("volume", "建物の外形を 1 つの塊（閉じた立体）で描いた"),
-                  ("auto", "いろいろ混ざっている（自動で見分ける）")]),
-    dict(key="side", q="面は壁のどこを描いたか", when=("model", ("surface", "auto")),
-         options=[("center", "壁の中心（壁芯）"),
-                  ("outer", "壁の外側の面（外形）"),
-                  ("inner", "壁の内側の面（内法）")],
-         hint="面の向き（法線）が建物の外を向いているときの答え．\n向きは Rhino の Dir コマンドで確かめる"),
-    dict(key="scale", q="何分の 1 の模型をつくるか",
+    dict(key="model", q=T("Rhino のモデルはどう描いたか", "How did you draw the model in Rhino?"),
+         options=[("surface", T("壁や床を 1 枚ずつの面で描いた", "Walls and floors as single surfaces")),
+                  ("solid", T("壁や床を，厚みのある直方体（ソリッド）で描いた", "Walls and floors as boxes with thickness (solids)")),
+                  ("volume", T("建物の外形を 1 つの塊（閉じた立体）で描いた", "The building as one closed mass (volume)")),
+                  ("auto", T("いろいろ混ざっている（自動で見分ける）", "A mix of these (detect automatically)"))]),
+    dict(key="side", q=T("面は壁のどこを描いたか", "Which part of the wall do the surfaces represent?"), when=("model", ("surface", "auto")),
+         options=[("center", T("壁の中心（壁芯）", "The wall centre line")),
+                  ("outer", T("壁の外側の面（外形）", "The outer face of the wall")),
+                  ("inner", T("壁の内側の面（内法）", "The inner face of the wall"))],
+         hint=T("面の向き（法線）が建物の外を向いているときの答え．\n向きは Rhino の Dir コマンドで確かめる", "Assumes the surface normals point out of the building.\nCheck them with the Dir command in Rhino")),
+    dict(key="scale", q=T("何分の 1 の模型をつくるか", "What is the model scale?"),
          options=[("50", "1/50"), ("100", "1/100"), ("200", "1/200"), ("300", "1/300"),
-                  ("1", "モデルを模型の寸法（mm）で描いた"), ("custom", "そのほか（下の欄に 1/○ の○を入れる）")], default=1,
+                  ("1", T("モデルを模型の寸法（mm）で描いた", "The model is drawn at model size (mm)")), ("custom", T("そのほか（下の欄に 1/○ の○を入れる）", "Other (enter N of 1/N in the box below)"))], default=1,
          free="scale_value",
-         hint="Rhino の単位は mm にしておく"),
-    dict(key="t", q="スチレンボードの厚さ",
+         hint=T("Rhino の単位は mm にしておく", "Set the Rhino units to mm")),
+    dict(key="t", q=T("スチレンボードの厚さ", "Styrene board thickness"),
          options=[("1", "1 mm"), ("2", "2 mm"), ("3", "3 mm"), ("5", "5 mm"), ("7", "7 mm")], default=1,
-         hint="部位ごとに厚さを変えるときは，組み上がった後に t に数のリストをつなぐ"),
-    dict(key="rule", q="壁と床（屋根）が突き当たるところは，どちらを端まで通すか",
-         options=[("floor", "床と屋根を通す（壁は床の上に立つ）"),
-                  ("wall", "壁を通す（床と屋根は壁の間に入る）")]),
-    dict(key="cross", q="壁どうしが十字に交わるところはどう組むか",
-         options=[("split", "片方の壁を切り分けて，突き付けて貼る"),
-                  ("halve", "両方の壁に切り込みを入れて差し込む（相欠き）")]),
-    dict(key="tabs", q="組み立てやすくするため，板の端に凸凹（ほぞ）を付けるか",
-         options=[("no", "付けない（貼るだけ）"),
-                  ("yes", "付ける（差し込むと位置が決まる）")]),
-    dict(key="sheet", q="加工機に入れるスチレンボードの大きさ",
-         options=[("A2", "A2（594 × 420 mm）"), ("A3", "A3（420 × 297 mm）"), ("A4", "A4（297 × 210 mm）"),
-                  ("B2", "B2（728 × 515 mm）")],
-         hint="加工機の作業範囲に入る大きさを選ぶ．\n組み上がった後に W，H で細かく変えられる"),
-    dict(key="score", q="目地や窓枠など，貫通させずに浅く彫る線（切り込み線）を使うか",
-         options=[("no", "使わない"),
-                  ("yes", "使う（線は自分で Rhino の板の表面に描く）")]),
+         hint=T("部位ごとに厚さを変えるときは，組み上がった後に t に数のリストをつなぐ", "To use different thicknesses for different parts, connect a list of numbers to t afterwards")),
+    dict(key="rule", q=T("壁と床（屋根）が突き当たるところは，どちらを端まで通すか", "Where walls meet floors (roofs), which runs through?"),
+         options=[("floor", T("床と屋根を通す（壁は床の上に立つ）", "Floors and roofs run through (walls stand on the floor)")),
+                  ("wall", T("壁を通す（床と屋根は壁の間に入る）", "Walls run through (floors and roofs fit between walls)"))]),
+    dict(key="cross", q=T("壁どうしが十字に交わるところはどう組むか", "How should crossing walls be joined?"),
+         options=[("split", T("片方の壁を切り分けて，突き付けて貼る", "Split one wall and glue it butt-jointed")),
+                  ("halve", T("両方の壁に切り込みを入れて差し込む（相欠き）", "Slot both walls and slide them together (half-lap)"))]),
+    dict(key="tabs", q=T("組み立てやすくするため，板の端に凸凹（ほぞ）を付けるか", "Add tabs and slots on board edges for easier assembly?"),
+         options=[("no", T("付けない（貼るだけ）", "No (glue only)")),
+                  ("yes", T("付ける（差し込むと位置が決まる）", "Yes (parts locate themselves when inserted)"))]),
+    dict(key="sheet", q=T("加工機に入れるスチレンボードの大きさ", "Size of the styrene board sheet for the laser cutter"),
+         options=[("A2", T("A2（594 × 420 mm）", "A2 (594 x 420 mm)")), ("A3", T("A3（420 × 297 mm）", "A3 (420 x 297 mm)")), ("A4", T("A4（297 × 210 mm）", "A4 (297 x 210 mm)")),
+                  ("B2", T("B2（728 × 515 mm）", "B2 (728 x 515 mm)"))],
+         hint=T("加工機の作業範囲に入る大きさを選ぶ．\n組み上がった後に W，H で細かく変えられる", "Choose a size that fits the cutter's work area.\nYou can fine-tune it later with W and H")),
+    dict(key="score", q=T("目地や窓枠など，貫通させずに浅く彫る線（切り込み線）を使うか", "Use score lines (shallow engraved lines such as joints or window frames)?"),
+         options=[("no", T("使わない", "No")),
+                  ("yes", T("使う（線は自分で Rhino の板の表面に描く）", "Yes (draw the lines yourself on the board faces in Rhino)"))]),
 ]
 # DXF の線の色は聞かない．KK Export の cutcol，scorecol にいつも色見本（既定 赤，青）を付け，使い手が色を変える
 SHEETS = {"A2": (594.0, 420.0), "A3": (420.0, 297.0), "A4": (297.0, 210.0), "B2": (728.0, 515.0)}
 SIDE = {"center": "center", "outer": "back", "inner": "front"}    # 法線が外向きのとき
+SUMMARY_HEADS = ("アンケートの答え", "Questionnaire answers")      # 答えのまとめのパネルの頭（どちらの言語で作ったものも見つける）
 
 
 def question(key):
@@ -66,9 +68,9 @@ def scale_of(a):
     try:
         v = float(str(a.get("scale_value", "")).strip())
     except ValueError:
-        raise ValueError("縮尺の欄には数を入れる（1/150 なら 150）")
+        raise ValueError(T("縮尺の欄には数を入れる（1/150 なら 150）", "Enter a number in the scale box (150 for 1/150)"))
     if v <= 0:
-        raise ValueError("縮尺の欄には正の数を入れる（1/150 なら 150）")
+        raise ValueError(T("縮尺の欄には正の数を入れる（1/150 なら 150）", "Enter a positive number in the scale box (150 for 1/150)"))
     return v
 
 
@@ -104,16 +106,16 @@ def summary(ans):
              "rule": "rule = {}".format(s["joint"]["rule"]),
              "cross": "cross = {}".format(s["joint"]["cross"]),
              "tabs": "tabs = {}".format(s["joint"]["tabs"]),
-             "sheet": "W = {:g}，H = {:g}".format(s["layout"]["W"], s["layout"]["H"]),
-             "score": "切り込み線の入力を{}".format("置く" if s["score"] else "置かない")}
-    lines = ["アンケートの答え（→ 入った値）"]
+             "sheet": T("W = {:g}，H = {:g}", "W = {:g}, H = {:g}").format(s["layout"]["W"], s["layout"]["H"]),
+             "score": T("切り込み線の入力を{}", "score input {}").format(T("置く", "added") if s["score"] else T("置かない", "not added"))}
+    lines = [T("アンケートの答え（→ 入った値）", "Questionnaire answers (-> values set)")]
     for q in QUESTIONS:
         if not asked(q, a):
             continue
         text = dict(q["options"])[a[q["key"]]]
         if q["key"] == "scale" and a["scale"] == "custom":
             text = "1/{:g}".format(s["board"]["scale"])
-        lines.append("・{}：{}（→ {}）".format(q["q"], text, names[q["key"]]))
+        lines.append(T("・{}：{}（→ {}）", "- {}: {} (-> {})").format(q["q"], text, names[q["key"]]))
     return lines
 
 
@@ -129,7 +131,7 @@ def ask(initial=None, auto=None, existing=False):
     a = dict(defaults())
     a.update(initial or {})
     dlg = ef.Dialog()
-    dlg.Title = "Kamikiri：はじめの設定"
+    dlg.Title = T("Kamikiri：はじめの設定", "Kamikiri: setup")
     dlg.Resizable = True
     dlg.Topmost = True
     result = {"ok": False}
@@ -141,22 +143,20 @@ def ask(initial=None, auto=None, existing=False):
     lay.Padding = ed.Padding(14)
     lay.Spacing = ed.Size(6, 4)
     head = ef.Label()
-    head.Text = ("質問に答えて「組み立てる」を押すと，Kamikiri の定義\n"
-                 "（板にする → 納まり → シートに並べる → DXF）が組み上がる．\n"
-                 "答えた値は，組み上がった後に部品で変えられる．")
+    head.Text = T("質問に答えて「組み立てる」を押すと，Kamikiri の定義\n（板にする → 納まり → シートに並べる → DXF）が組み上がる．\n答えた値は，組み上がった後に部品で変えられる．", "Answer the questions and press Build to create a Kamikiri definition\n(boards -> joints -> sheet layout -> DXF).\nYou can change the values afterwards with the attached controls.")
     lay.AddRow(head)
     target = None
     if existing:            # 定義がすでにあるとき：その設定を変えるか，もう一組組み立てるか
         tb = ef.DynamicLayout()
         tb.Spacing = ed.Size(4, 2)
         tt = ef.Label()
-        tt.Text = "この定義には，Kamikiri の定義がすでにある．"
+        tt.Text = T("この定義には，Kamikiri の定義がすでにある．", "This document already has a Kamikiri definition.")
         tt.Font = ed.Font(ed.SystemFont.Bold, 10)
         tb.AddRow(tt)
         target = ef.RadioButtonList()
         target.Orientation = ef.Orientation.Vertical
-        target.Items.Add("今ある定義の設定を変える（モデルはそのまま．下の答えは今の値）")
-        target.Items.Add("新しい定義をもう一組，下に組み立てる（モデルは空）")
+        target.Items.Add(T("今ある定義の設定を変える（モデルはそのまま．下の答えは今の値）", "Change the settings of the existing definition (the model is kept; the answers below are the current values)"))
+        target.Items.Add(T("新しい定義をもう一組，下に組み立てる（モデルは空）", "Build another definition below (with an empty model)"))
         target.SelectedIndex = 0
         tb.AddRow(target)
         lay.AddRow(tb)
@@ -164,7 +164,7 @@ def ask(initial=None, auto=None, existing=False):
         box = ef.DynamicLayout()
         box.Spacing = ed.Size(4, 2)
         title = ef.Label()
-        title.Text = "{}．{}".format(k + 1, q["q"])
+        title.Text = T("{}．{}", "{}. {}").format(k + 1, q["q"])
         title.Font = ed.Font(ed.SystemFont.Bold, 10)
         box.AddRow(title)
         rb = ef.RadioButtonList()
@@ -189,7 +189,7 @@ def ask(initial=None, auto=None, existing=False):
 
             ns.ValueChanged += to_custom
             lab = ef.Label()
-            lab.Text = "そのほかの縮尺　1 /"
+            lab.Text = T("そのほかの縮尺　1 /", "Other scale  1 /")
             free_row = ef.DynamicLayout()
             free_row.Spacing = ed.Size(6, 0)
             free_row.AddRow(lab, ns, None)
@@ -227,9 +227,9 @@ def ask(initial=None, auto=None, existing=False):
     scroll.ExpandContentWidth = True
 
     ok = ef.Button()
-    ok.Text = "組み立てる"
+    ok.Text = T("組み立てる", "Build")
     cancel = ef.Button()
-    cancel.Text = "やめる"
+    cancel.Text = T("やめる", "Cancel")
 
     def on_ok(*_):
         result["ok"] = True
@@ -243,7 +243,7 @@ def ask(initial=None, auto=None, existing=False):
     cancel.Click += on_cancel
     if target is not None:
         def on_target(*_):
-            ok.Text = "設定を変える" if target.SelectedIndex == 0 else "組み立てる"
+            ok.Text = T("設定を変える", "Change settings") if target.SelectedIndex == 0 else T("組み立てる", "Build")
         target.SelectedIndexChanged += on_target
         on_target()
     buttons = ef.DynamicLayout()
@@ -328,8 +328,8 @@ def plugin_maker():
             prox[p.Desc.Name] = p
     missing = [n for n in ("KK Board", "KK Joint", "KK Layout", "KK Export") if n not in prox]
     if missing:
-        raise RuntimeError("Kamikiri のコンポーネント（{}）が見つからない．プラグインを入れ直して Rhino を再起動する".format(
-            "，".join(missing)))
+        raise RuntimeError(T("Kamikiri のコンポーネント（{}）が見つからない．プラグインを入れ直して Rhino を再起動する", "Kamikiri components ({}) were not found. Reinstall the plugin and restart Rhino").format(
+            T("，", ", ").join(missing)))
     return lambda name: prox[name].CreateInstance()
 
 
@@ -378,19 +378,19 @@ def build(doc, x, y, ans, make=None):
     yc = y + 80                     # コンポーネントの基準の高さ
     # 説明とモデルの入れ物
     out["summary"] = _panel(doc, "\n".join(summary(ans)), x, y - 200, 900, 150)
-    howto = ["① 「モデル」を右クリック → Set Multiple Geometries で，Rhino のモデル（面やソリッド）を選んで Enter",
-             "　（モデルを入れるまでは，「モデル」が空なので橙色の警告が出る）"]
+    howto = [T("① 「モデル」を右クリック → Set Multiple Geometries で，Rhino のモデル（面やソリッド）を選んで Enter", "1. Right-click 'Model' > Set Multiple Geometries, select the Rhino model (surfaces or solids) and press Enter"),
+             T("　（モデルを入れるまでは，「モデル」が空なので橙色の警告が出る）", "   (Until you set the model, 'Model' is empty and shows an orange warning)")]
     if s["score"]:
-        howto.append("② 「切り込み線」を右クリック → Set Multiple Curves で，板の表面に描いた線を選ぶ")
-    howto.append("{} 右端の DXF の run を True にすると書き出す".format("③" if s["score"] else "②"))
+        howto.append(T("② 「切り込み線」を右クリック → Set Multiple Curves で，板の表面に描いた線を選ぶ", "2. Right-click 'Score lines' > Set Multiple Curves and select the lines drawn on the board faces"))
+    howto.append(T("{} 右端の DXF の run を True にすると書き出す", "{} Set run of the DXF component on the right to True to write the files").format(T("③", "3.") if s["score"] else T("②", "2.")))
     out["howto"] = _panel(doc, "\n".join(howto), x + 920, y - 200, 760, 150)
     model = Param_Geometry()
-    model.NickName = "モデル"
+    model.NickName = T("モデル", "Model")
     out["model"] = _place(doc, model, x + 20, yc - 10)
     mem_model = [out["model"]]
     if s["score"]:
         sc = Param_Curve()
-        sc.NickName = "切り込み線"
+        sc.NickName = T("切り込み線", "Score lines")
         out["score"] = _place(doc, sc, x + 20, yc + 50)
         mem_model.append(out["score"])
     # コンポーネント
@@ -423,11 +423,11 @@ def build(doc, x, y, ans, make=None):
     out["result"] = res
     # グループ（見出しは手順）
     out["groups"] = [
-        gh.make_group(doc, mem_model, "Rhino のモデル", MODEL_COLOR),
-        gh.make_group(doc, [out["board"]] + w["board"], "1 板にする", STEP_COLOR),
-        gh.make_group(doc, [out["joint"]] + w["joint"], "2 納まり", STEP_COLOR),
-        gh.make_group(doc, [out["layout"]] + w["layout"], "3 シートに並べる", STEP_COLOR),
-        gh.make_group(doc, [out["export"]] + w["export"] + [res], "4 DXF に書き出す", STEP_COLOR),
+        gh.make_group(doc, mem_model, T("Rhino のモデル", "Rhino model"), MODEL_COLOR),
+        gh.make_group(doc, [out["board"]] + w["board"], T("1 板にする", "1 Boards"), STEP_COLOR),
+        gh.make_group(doc, [out["joint"]] + w["joint"], T("2 納まり", "2 Joints"), STEP_COLOR),
+        gh.make_group(doc, [out["layout"]] + w["layout"], T("3 シートに並べる", "3 Sheet layout"), STEP_COLOR),
+        gh.make_group(doc, [out["export"]] + w["export"] + [res], T("4 DXF に書き出す", "4 DXF export"), STEP_COLOR),
     ]
     out["widgets"] = w
     return out
@@ -693,14 +693,14 @@ def apply(doc, chain, ans):
                 _set_value(doc, e, k, c, lambda k=k, c=c: gh.make_widget(k, c))
     if s["score"] and b is not None and _param(b, "score").SourceCount == 0:     # 切り込み線の入れ物を足す
         sc = Param_Curve()
-        sc.NickName = "切り込み線"
+        sc.NickName = T("切り込み線", "Score lines")
         gh._layout(b)
         r = b.Attributes.Bounds
         _place(doc, sc, r.Left - 330, r.Bottom - 10)
         _param(b, "score").AddSource(sc)
     # 答えのまとめのパネルを直す
     for o in doc.Objects:
-        if hasattr(o, "UserText") and str(o.UserText).startswith("アンケートの答え"):
+        if hasattr(o, "UserText") and str(o.UserText).startswith(SUMMARY_HEADS):
             o.UserText = "\n".join(summary(ans))
             o.ExpireSolution(False)
     for c in (b, j, lay, e):
@@ -741,8 +741,8 @@ def on_solve(ghenv, ask_value):
     """KK Start の計算のたびに呼ぶ．置いた直後か ask が True のとき，計算の後でアンケートを開く．"""
     import Grasshopper
     comp = ghenv.Component
-    info = ["質問に答えると，Kamikiri の定義を組み立てる．",
-            "ask のボタンを押すとアンケートを開き直す．今ある定義の設定を変えるか，もう一組組み立てるかを選べる．"]
+    info = [T("質問に答えると，Kamikiri の定義を組み立てる．", "Answer the questions to build a Kamikiri definition."),
+            T("ask のボタンを押すとアンケートを開き直す．今ある定義の設定を変えるか，もう一組組み立てるかを選べる．", "Press the ask button to reopen the questionnaire. You can change the existing definition or build another one.")]
     doc = comp.OnPingDocument() if hasattr(comp, "OnPingDocument") else None
     if doc is None:
         return info
@@ -768,7 +768,7 @@ def on_solve(ghenv, ask_value):
             import Rhino
             import traceback
             _errors.append(traceback.format_exc())
-            msg ="Kamikiri：定義を組み立てられなかった（{}）．KK Start を置き直すか，ask のボタンでやり直す".format(e)
+            msg =T("Kamikiri：定義を組み立てられなかった（{}）．KK Start を置き直すか，ask のボタンでやり直す", "Kamikiri: could not build the definition ({}). Place KK Start again or retry with the ask button").format(e)
             Rhino.RhinoApp.WriteLine(msg)
             comp.AddRuntimeMessage(Grasshopper.Kernel.GH_RuntimeMessageLevel.Error, msg)
         finally:

@@ -4,6 +4,7 @@
 部材の向きは，外形を囲む面積最小の長方形が軸にそろうように回してから並べる．
 """
 import math
+from kamikiri.i18n import T
 
 EPS = 1e-9
 
@@ -44,7 +45,7 @@ def min_rect(pts):
     """
     hull = convex_hull(pts)
     if not hull:
-        raise ValueError("点がない")
+        raise ValueError(T("点がない", "No points"))
     if len(hull) == 1:
         return 0.0, 0.0, 0.0, hull[0][0], hull[0][1]
     best = None
@@ -126,10 +127,10 @@ def pack(items, W, H, margin=5.0, gap=3.0, rot=True):
       too_big：どのシートにも入らない key のリスト
     """
     if W <= 0 or H <= 0:
-        raise ValueError("シートの寸法は正の値にする")
+        raise ValueError(T("シートの寸法は正の値にする", "Sheet size must be positive"))
     bw, bh = W - 2 * margin + gap, H - 2 * margin + gap
     if bw <= gap or bh <= gap:
-        raise ValueError("余白がシートに対して大きすぎる")
+        raise ValueError(T("余白がシートに対して大きすぎる", "The margin is too large for the sheet"))
     order = sorted(items, key=lambda it: (-max(it[1], it[2]), -it[1] * it[2]))
     bins, sheets, too_big = [], [], []
     for key, w, h in order:
