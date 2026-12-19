@@ -1,6 +1,6 @@
 # gh-kamikiri
 
-**Kamikiri**（カミキリ）は，Grasshopper（Rhino 8）で建築の 3D モデルをスチレンボード模型のレーザーカット用の平面の部材に直すプラグインである．コンペや設計製図の模型づくりに使う．名前はカミキリムシと「紙切り」にかけている．
+**Kamikiri**（カミキリ）は，Grasshopper（Rhino 8）で建築の 3D モデルをスチレンボード模型のレーザーカット用の平面の部材に直すプラグインである．コンペや設計製図の模型づくりに使う．
 
 ```
 3D モデル ─ KK Board ─ KK Joint ─ KK Layout ─ KK Export ─ DXF
